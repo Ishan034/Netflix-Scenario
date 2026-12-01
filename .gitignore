@@ -1,0 +1,8 @@
+# Environment files (secrets) — never commit
+.env
+.env.*
+*.env
+# Keep example/template env files trackable
+!.env.example
+!.env.sample
+!.env.template
