@@ -1,0 +1,33 @@
+{
+  "metric": "HitRate@10",
+  "two_tower": 0.522,
+  "popular_top10": 0.1915,
+  "scored_members": 590,
+  "members_without_training_history": 9,
+  "train_events": 3226,
+  "events_after_catalog_join": 3982,
+  "events_raw": 3982,
+  "popular_top10_titles": [
+    "TT-0276",
+    "TT-0051",
+    "TT-0026",
+    "TT-0076",
+    "TT-0001",
+    "TT-0176",
+    "TT-0129",
+    "TT-0005",
+    "TT-0002",
+    "TT-0053"
+  ],
+  "wandb_run": "https://forge.coreweave.com/wandb/ishansingh034-none/netflix-two-tower/runs/vcp4epf3",
+  "config": {
+    "member_dim": 64,
+    "title_dim": 64,
+    "epochs": 10,
+    "batch_size": 256,
+    "lr": 0.01,
+    "weight_decay": 1e-05,
+    "k": 10,
+    "seed": 42
+  }
+}
