@@ -1,0 +1,11 @@
+pandas
+numpy
+torch
+wandb
+python-dotenv
+qdrant-client
+fastapi
+uvicorn
+httpx
+pytest
+jsonschema

@@ -8,3 +8,5 @@
 !.env.template
 # Local run outputs
 wandb/
+__pycache__/
+.pytest_cache/
