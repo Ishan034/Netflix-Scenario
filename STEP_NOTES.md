@@ -56,3 +56,32 @@ One note per step, newest last.
 - p95 is measured from the page's side (network + API), over the lookups in the current browser session. Measured here with the API on the same machine; a remote API or a slower machine will add time.
 - The API loads vectors and viewing history once at startup. Calling it again returns fresh results only for what the API itself holds: changes to the data files show up after the API is restarted.
 - The lookup history lives in the browser session and is lost on a page refresh.
+
+## Step: API data reload
+
+**Prompt:** "Add data reload" (answer to: should the API reload member data on each request so changes show without a restart?)
+
+**Changes**
+- `api/app.py`:
+  - On every request the API checks the modification time and size of its four data files: the catalog, `models/title_vectors.csv`, `models/member_vectors.csv` and `data/clean/viewing_events_train.csv`. Checking takes microseconds.
+  - If a file changed, only that part is reloaded before the request is answered. A change to member vectors or viewing history is a quick re-read. A change to the catalog or title vectors builds a new Qdrant collection, swaps it in and drops the old one.
+  - If the new data fails validation (for example, not exactly 300 title vectors), the API keeps serving the last good data, logs the error, and doesn't retry until the files change again.
+  - Reloads are serialised with a lock and logged in the uvicorn log (`reloaded <file> (generation N)`).
+  - The loaders for member vectors and viewing history are faster (about 16 ms each before).
+- `tests/test_reload.py`: 5 new tests, on private copies of the data files:
+  - a newly played title disappears on the next request
+  - a new member is served and a removed member gets a 404
+  - invalid data keeps the last good data
+  - unchanged files never reload
+  - a viewing-history change keeps the Qdrant collection, while a title-vector change rebuilds it
+- `tests/test_api.py`: updated for the new store.
+- `api/README.md`: documents the reload.
+
+**Checks**
+- All 14 tests pass.
+- Live, on a copy of the repo: steady p95 3.7 ms. The first request after a change took 13.1 ms (viewing history), 9.8 ms (member vectors) and 33.3 ms (title vectors), all under 50 ms.
+- On the Streamlit page, M-10042's top pick TT-0003 disappeared on the next lookup after a play of TT-0003 was added to the viewing file, with no API restart.
+
+**Limits**
+- Changes are picked up when a file's modification time or size changes. Overwriting a file with the same size within the same instant would not be noticed, which is unlikely in practice.
+- A file caught half-written can fail to load. The API then keeps the last good data until the file changes again.

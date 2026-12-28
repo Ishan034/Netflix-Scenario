@@ -32,10 +32,10 @@ def all_responses(client):
 
 
 def test_all_300_titles_loaded_including_new_series(client):
-    store = app.state.store
-    assert store.client.count("titles", exact=True).count == 300
+    store = app.state.data.store
+    assert store.client.count(store.collection, exact=True).count == 300
     assert NEW_SERIES == ["TT-0300"]
-    ids = {p.payload["title_id"] for p in store.client.scroll("titles", limit=1000)[0]}
+    ids = {p.payload["title_id"] for p in store.client.scroll(store.collection, limit=1000)[0]}
     assert ids == set(CATALOG.index)
 
 
@@ -72,11 +72,11 @@ def test_picks_equal_brute_force_dot_product_over_unplayed_titles(all_responses)
 def test_new_series_stays_eligible_for_every_member(client):
     """TT-0300 (released Friday 2026-11-20) is unplayed, so the played-title filter must never drop it."""
     from qdrant_client import models
-    store = app.state.store
+    store = app.state.data.store
     for member in MV.index:
         played = store.played.get(member, [])
         hits = store.client.query_points(
-            "titles", query=store.members[member], limit=300,
+            store.collection, query=store.members[member], limit=300,
             query_filter=models.Filter(must_not=[
                 models.FieldCondition(key="title_id", match=models.MatchAny(any=played))]) if played else None,
         ).points
