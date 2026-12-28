@@ -90,7 +90,7 @@ One note per step, newest last.
 
 **Prompt:** "Run it, then look up a member from the review list. Once the page is done, send me a screenshot of that member's 10 titles with the response time, and your prompt notes are pushed to the public GitHub repo." No review list was found in the repo or the uploads, so the member was chosen as the best example ("select it on random or the best suited one which makes a good example").
 
-**Why M-10105:** of the 590 members who watched something new between Nov 10 and 16, M-10105 is the only one whose top 10 contains all of their new titles. Those Nov 10–16 views are not in the training file, so neither the model nor the API had seen them.
+**Why M-10105:** among members who watched something between Nov 10 and 16, M-10105 has the most of those titles in their top 10: all 3 of 3. No other member has more than 2. Those Nov 10–16 views are not in the training file, so neither the model nor the API had seen them.
 - Played in the training file, and hidden from the picks: TT-0064, TT-0051, TT-0063, TT-0055, TT-0054 (all Thriller).
 - Watched Nov 10–16, and in the picks: TT-0053 *The Quiet Bidder* (rank 1), TT-0057 *Paper Alibi* (rank 6), TT-0058 *The Night Shift Ledger* (rank 10).
 
