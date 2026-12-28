@@ -19,3 +19,19 @@ One note per step, newest last.
 - `requirements.txt`, and `.gitignore` entries for `__pycache__/` and `.pytest_cache/`.
 
 **Checks:** all 9 tests pass. Every one of the 599 members gets a 200 that validates against the contract, matches a hand-computed ranking of unplayed titles, and never shows a played title. TT-0300 is never filtered out; its best rank for any member is 17th, so it doesn't currently reach a top 10, and pure score ranking was kept on purpose. Unknown and malformed ids get a 404 that validates against `ErrorResponse`.
+
+## Step: Streamlit Top Picks page
+
+**Prompt:** "The Streamlit page must call GET /recommendations/{user_id} on the local FastAPI service, with the entered member ID in place of {user_id}."
+
+**Changes**
+- `ui/streamlit_app.py`: Streamlit page with a Member ID box. On submit it calls `GET {API}/recommendations/{member_id}` on the local FastAPI service, with the entered ID in place of `{user_id}` (URL-encoded). The service address defaults to `http://localhost:8000` and can be changed with `TOP_PICKS_API_URL`.
+  - 200: shows the 10 picks as a table (rank, title ID, title, genre, score).
+  - 404: shows no Top Picks row, only the service's `detail` message.
+  - As the contract asks of the client, 200 bodies are validated against the contract schema and 404 bodies against `ErrorResponse`. Anything that doesn't validate, or repeats a `title_id`, is dropped with an error message.
+  - If the service can't be reached, the page says so.
+- `requirements.txt`: added `streamlit` and `requests`.
+
+**Run:** `uvicorn api.app:app` then `streamlit run ui/streamlit_app.py`.
+
+**Checks:** ran both locally and drove the page in a headless browser. M-10042 showed 10 picks ordered by score, and the API log shows `GET /recommendations/M-10042` → 200. M-10327 showed no picks row, and the log shows `GET /recommendations/M-10327` → 404.
