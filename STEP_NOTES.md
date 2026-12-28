@@ -85,3 +85,28 @@ One note per step, newest last.
 **Limits**
 - Changes are picked up when a file's modification time or size changes. Overwriting a file with the same size within the same instant would not be noticed, which is unlikely in practice.
 - A file caught half-written can fail to load. The API then keeps the last good data until the file changes again.
+
+## Step: Example lookup (M-10105)
+
+**Prompt:** "Run it, then look up a member from the review list. Once the page is done, send me a screenshot of that member's 10 titles with the response time, and your prompt notes are pushed to the public GitHub repo." No review list was found in the repo or the uploads, so the member was chosen as the best example ("select it on random or the best suited one which makes a good example").
+
+**Why M-10105:** of the 590 members who watched something new between Nov 10 and 16, M-10105 is the only one whose top 10 contains all of their new titles. Those Nov 10–16 views are not in the training file, so neither the model nor the API had seen them.
+- Played in the training file, and hidden from the picks: TT-0064, TT-0051, TT-0063, TT-0055, TT-0054 (all Thriller).
+- Watched Nov 10–16, and in the picks: TT-0053 *The Quiet Bidder* (rank 1), TT-0057 *Paper Alibi* (rank 6), TT-0058 *The Night Shift Ledger* (rank 10).
+
+**Result:** with the API and the Streamlit page running, one lookup of M-10105 made one `GET /recommendations/M-10105` → 200 and showed 10 titles with `latency_ms` 16.9 (measured on the page around the live call; the server built the response in 3.1 ms). The first lookup after start-up is the slowest; the benchmark p95 is 3.9 ms.
+
+Screenshot: [`docs/screenshots/M-10105_top_picks.png`](docs/screenshots/M-10105_top_picks.png)
+
+| Rank | Title ID | Title | Genre | Score |
+|---|---|---|---|---|
+| 1 | TT-0053 | The Quiet Bidder | Thriller | 6.0954 |
+| 2 | TT-0028 | Table for Nine Strangers | Comedy | 5.7203 |
+| 3 | TT-0074 | Ferry Night Ledger | Crime | 5.2495 |
+| 4 | TT-0035 | Plumber Plus One | Comedy | 5.1573 |
+| 5 | TT-0068 | Parallel Lanes | Thriller | 5.0709 |
+| 6 | TT-0057 | Paper Alibi | Thriller | 5.0039 |
+| 7 | TT-0056 | Sealed Orders | Thriller | 4.8184 |
+| 8 | TT-0033 | Substitute Teacher Shenanigans | Comedy | 4.6254 |
+| 9 | TT-0075 | Velvet Alibi | Crime | 4.5426 |
+| 10 | TT-0058 | The Night Shift Ledger | Thriller | 4.5176 |
