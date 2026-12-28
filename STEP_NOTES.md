@@ -35,3 +35,24 @@ One note per step, newest last.
 **Run:** `uvicorn api.app:app` then `streamlit run ui/streamlit_app.py`.
 
 **Checks:** ran both locally and drove the page in a headless browser. M-10042 showed 10 picks ordered by score, and the API log shows `GET /recommendations/M-10042` → 200. M-10327 showed no picks row, and the log shows `GET /recommendations/M-10327` → 404.
+
+## Step: Top Picks lookup page with live calls, lookup history and latency
+
+**Prompt (summary):** runnable Streamlit file started with `streamlit run`; `user_id` as input and the top 10 picks as output; every lookup shown separately and calling the API again; p95 < 50 ms; `latency_ms` shown on every lookup, measured around the live `GET /recommendations/{user_id}` call.
+
+**Changes**
+- `ui/streamlit_app.py` rewritten:
+  - Every submit makes a new live GET. Responses are never cached; only the HTTP connection is reused (keep-alive).
+  - Every lookup is kept in the session and shown as its own entry, newest first: lookup number, member ID, time, `latency_ms`, then the 10 picks (or the 404 message).
+  - `latency_ms` is timed on the page around the GET call alone, from sending the request to receiving the full body. The response's own server-side `latency_ms` is shown separately underneath.
+  - A summary shows the number of lookups, the p95 of `latency_ms` this session, and whether the 50 ms target is met. A "Clear lookups" button resets the history.
+  - Contract checks from the previous step are kept (invalid responses dropped, 404 shows no picks row).
+
+**Checks**
+- Browser test: 7 lookups (M-10042 three times, M-10327, M-10001, `bad id`, M-10600) produced 7 separate entries and 7 GET calls in the API log, including each repeat of M-10042. Each entry showed `latency_ms` (1.9–18.8 ms; the first call is slowest).
+- Benchmark: 2,000 live calls across all 599 members plus M-10327 gave p50 3.5 ms, p95 3.9 ms, p99 5.1 ms, max 7.2 ms.
+
+**Assumptions and limits**
+- p95 is measured from the page's side (network + API), over the lookups in the current browser session. Measured here with the API on the same machine; a remote API or a slower machine will add time.
+- The API loads vectors and viewing history once at startup. Calling it again returns fresh results only for what the API itself holds: changes to the data files show up after the API is restarted.
+- The lookup history lives in the browser session and is lost on a page refresh.
