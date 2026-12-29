@@ -132,3 +132,21 @@ The earlier Hit Rate numbers held out each member's last title, so there was no 
 **Notes**
 - Scored members are those who watched at least one title after the cutoff that they hadn't watched before it; a hit means one of those titles is in their top 10. 56 members who only rewatched were not scored.
 - These numbers aren't directly comparable with the earlier test (0.522 and 0.192). That test held out one title per member, while here a member can have several titles after the cutoff, and any one of them counts as a hit.
+
+## Step: storyboard and presentation deck
+
+**What changed.** A 13-slide deck, “Picks that feel like yours” (claude.ai Slides artifact, private until shared: https://claude.ai/artifact/PbtA9mHj32pC926RXMzX2j). The DoorDash and Shopify decks were used as references for structure and style: a cover with a KPI strip, chapter tags, one idea per slide, a source line and speaker notes on each slide. No code or data files changed.
+
+**Structure** (hook → problem → solution demo → context → conclusion):
+1. Cover: headline, 0.62 / 0.26 / Nov 10 / 2.45 ms strip, presenter Ishan Singh
+2. Storyboard: five frames (irritated member closes the app → tools → Nov 10 split → two-tower → results)
+3–4. Problem: the same popular top 10 for all 599 members; it missed the next new watch for 74% of scored members
+5–7. Solution demo: the four-step idea, the M-10105 screenshot (16.9 ms) with run commands, and M-10105’s three Nov 10–16 titles at ranks 1, 6 and 10
+8–10. Context: six build steps and tools, the two-tower diagram, the fair-test timeline
+11–13. Conclusion: results, key insights, Now / Next / Later
+
+**Numbers used, and where they come from.**
+- Hit Rate@10 0.62 vs 0.26, 121 vs 51 of 194 members: `reports/fair_test_nov10.json` (single cutoff, Nov 10). The 0.52 / 0.19 leave-last-out figures are not used.
+- Qdrant filtered search 2.27 ms p50, 2.45 ms p95: 3,000 timed searches with embedded (in-process) Qdrant on 300 titles. Not measured on a Qdrant server.
+- 78% “latest title in favourite genre”: the leave-last-out check on 590 members.
+- “Users find titles sooner and stay” is stated as an expectation, not a measured result. The deck names an A/B test as the next step.
