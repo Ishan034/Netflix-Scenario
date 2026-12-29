@@ -110,3 +110,25 @@ Screenshot: [`docs/screenshots/M-10105_top_picks.png`](docs/screenshots/M-10105_
 | 8 | TT-0033 | Substitute Teacher Shenanigans | Comedy | 4.6254 |
 | 9 | TT-0075 | Velvet Alibi | Crime | 4.5426 |
 | 10 | TT-0058 | The Night Shift Ledger | Thriller | 4.5176 |
+
+## Step: Fair test with one cutoff date, and a timeline slide
+
+**Prompt:** "Next is the fair test. On a slide, show a simple timeline with training data before your cutoff date and the held-out data after it. Add one plain sentence on why mixing the two would make the results look better than they really are."
+
+The earlier Hit Rate numbers held out each member's last title, so there was no single cutoff date. As agreed, a new test was run with one cutoff so the slide matches it exactly.
+
+**Changes**
+- `scripts/fair_test_nov10.py`: trains the same two-tower model, with the same settings, only on `data/clean/viewing_events_train.csv` (Aug 17 – Nov 9, 3,982 views). It scores on `data/clean/viewing_events_holdout.csv` (Nov 10 – 16, 318 views), which is never used for training or for the popular list. The script checks that the two date ranges don't overlap. Logged to W&B: https://forge.coreweave.com/wandb/ishansingh034-none/netflix-two-tower/runs/bif7jcza
+- `reports/fair_test_nov10.md` and `.json`: the results.
+- Slide (private claude.ai link, downloadable as PowerPoint or PDF): https://claude.ai/artifact/H7nuxXpFZkBeet4cf84owd. It shows the timeline to scale, with training before the Nov 10 cutoff and held-out data after it, the two Hit Rates, and the sentence: "if held-out views were mixed into training, the model would be tested on answers it had already seen, so its score would look better than it really is."
+
+**Results (Hit Rate@10, 194 members)**
+
+| Model | Hit Rate@10 |
+|---|---|
+| Taste model (two-tower) | 0.6237 |
+| Baseline (popular top 10) | 0.2629 |
+
+**Notes**
+- Scored members are those who watched at least one title after the cutoff that they hadn't watched before it; a hit means one of those titles is in their top 10. 56 members who only rewatched were not scored.
+- These numbers aren't directly comparable with the earlier test (0.522 and 0.192). That test held out one title per member, while here a member can have several titles after the cutoff, and any one of them counts as a hit.

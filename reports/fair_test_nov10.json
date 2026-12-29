@@ -1,0 +1,42 @@
+{
+  "metric": "HitRate@10",
+  "cutoff": "2026-11-10",
+  "two_tower": 0.6237,
+  "popular_top10": 0.2629,
+  "scored_members": 194,
+  "train_events": 3982,
+  "train_range": [
+    "2026-08-17",
+    "2026-11-09"
+  ],
+  "held_out_events": 318,
+  "held_out_range": [
+    "2026-11-10",
+    "2026-11-16"
+  ],
+  "not_scored_no_training_history": 0,
+  "not_scored_only_rewatches": 56,
+  "popular_top10_titles": [
+    "TT-0276",
+    "TT-0051",
+    "TT-0026",
+    "TT-0076",
+    "TT-0001",
+    "TT-0176",
+    "TT-0005",
+    "TT-0004",
+    "TT-0129",
+    "TT-0054"
+  ],
+  "wandb_run": "https://forge.coreweave.com/wandb/ishansingh034-none/netflix-two-tower/runs/bif7jcza",
+  "config": {
+    "member_dim": 64,
+    "title_dim": 64,
+    "epochs": 10,
+    "batch_size": 256,
+    "lr": 0.01,
+    "weight_decay": 1e-05,
+    "k": 10,
+    "seed": 42
+  }
+}
